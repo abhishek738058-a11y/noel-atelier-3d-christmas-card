@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noël Atelier 3D — Bespoke Christmas Greeting Card</title>
+  <meta name="description" content="An interactive 3D luxury Christmas greeting card experience with custom names, heartfelt messages, themes, and instant shareable links." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-theme="midnight">
+  <canvas id="webgl-stage" aria-label="Interactive 3D Christmas Scene"></canvas>
+  <div class="vignette"></div>
+
+  <!-- Floating Navigation -->
+  <header class="topbar">
+    <div class="topbar-group">
+      <div class="brand-badge">✦ NOËL ATELIER 3D</div>
+      <button class="pill-btn" id="soundToggleBtn" type="button" title="Toggle Ambient Holiday Chimes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <span id="soundLabel">Music: Off</span>
+      </button>
+      <button class="pill-btn" id="inspectBtn" type="button" style="display:none;" title="Toggle pure 3D scene view">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <span id="inspectLabel">Inspect 3D</span>
+      </button>
+    </div>
+
+    <div class="topbar-group">
+      <button class="pill-btn primary" id="openStudioBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+        </svg>
+        <span id="openStudioLabel">Customize &amp; Share</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Foreground HUD Stage -->
+  <main class="hud-stage">
+    <!-- Sealed Envelope Prompt -->
+    <section class="envelope-hud" id="envelopeHud">
+      <div class="hud-kicker">A 3D Bespoke Christmas Card</div>
+      <div class="hud-recipient" id="hudRecipient">Specially for Eleanor</div>
+      <button class="open-card-btn" id="openCardBtn" type="button">
+        <span>✦ Unseal &amp; Open Card ✦</span>
+      </button>
+      <div class="drag-tip">Drag anywhere to rotate in 3D · Tap wax seal or button to open</div>
+    </section>
+
+    <!-- Unfolded Card Reading Overlay -->
+    <section class="card-hud hidden" id="cardHud">
+      <div class="card-hud-tag" id="cardHudTag">Season's Greetings · 2026</div>
+      <h1 class="card-hud-title">Merry Christmas</h1>
+
+      <div class="card-hud-to-wrap">
+        <div class="card-hud-prefix" id="cardHudPrefix">Specially for</div>
+        <div class="card-hud-to" id="cardHudTo">Eleanor</div>
+      </div>
+
+      <p class="card-hud-msg" id="cardHudMsg"></p>
+
+      <div class="card-hud-from-label">With warmest wishes</div>
+      <div class="card-hud-from" id="cardHudFrom">Julian Vance</div>
+
+      <div class="card-hud-actions">
+        <button class="mini-link-btn" id="sparkleBtn" type="button">✨ Sparkles</button>
+        <button class="mini-link-btn" id="replayBtn" type="button">✉️ Replay Envelope</button>
+        <button class="mini-link-btn" id="createOwnBtn" type="button">🪄 Create Your Own Card</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Creator Customization Drawer -->
+  <aside class="studio-drawer" id="studioDrawer" aria-label="3D Card Customizer">
+    <div class="studio-header">
+      <div class="studio-title-wrap">
+        <h2>3D Card Studio</h2>
+        <p>Live 3D preview · Zero-backend share links</p>
+      </div>
+      <button class="icon-close" id="closeStudioBtn" type="button" title="Close Studio">✕</button>
+    </div>
+
+    <div class="studio-tabs">
+      <button class="studio-tab active" type="button" data-tab="content">1. Message</button>
+      <button class="studio-tab" type="button" data-tab="style">2. 3D Style</button>
+      <button class="studio-tab" type="button" data-tab="share">3. Share</button>
+    </div>
+
+    <div class="studio-body">
+      <!-- TAB 1: NAMES & MESSAGE -->
+      <div class="studio-pane active" data-pane="content">
+        <div class="section-card">
+          <div class="field-group">
+            <label class="field-label" for="inputRecipient">
+              <span>Recipient Name</span>
+              <span class="char-count" id="countTo">0/60</span>
+            </label>
+            <input class="input-box" id="inputRecipient" type="text" maxlength="60" placeholder="e.g., Sarah &amp; Michael" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inputPrefix">Greeting Prefix</label>
+            <input class="input-box" id="inputPrefix" type="text" maxlength="40" placeholder="e.g., Specially for / Dearest" />
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="field-group">
+            <label class="field-label" for="inputMessage">
+              <span>Custom Message</span>
+              <span class="char-count" id="countMsg">0/500</span>
+            </label>
+            <textarea class="textarea-box" id="inputMessage" maxlength="500" placeholder="Write your Christmas message (English, Hindi, Emojis)..."></textarea>
+            <div class="preset-row">
+              <button class="chip" type="button" data-preset="family">Warm Family</button>
+              <button class="chip" type="button" data-preset="romantic">Romantic</button>
+              <button class="chip" type="button" data-preset="corporate">Corporate / Client</button>
+              <button class="chip" type="button" data-preset="friendly">Friendly</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="field-group">
+            <label class="field-label" for="inputSender">Sender Name</label>
+            <input class="input-box" id="inputSender" type="text" maxlength="50" placeholder="Your name or company" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inputTag">Occasion Header</label>
+            <input class="input-box" id="inputTag" type="text" maxlength="40" placeholder="Season's Greetings · 2026" />
+          </div>
+        </div>
+
+        <button class="action-btn gold full" id="goToShareTabBtn" type="button">Next: Generate Shareable Link →</button>
+      </div>
+
+      <!-- TAB 2: 3D THEME & AUDIO -->
+      <div class="studio-pane" data-pane="style">
+        <div class="field-group">
+          <span class="field-label">3D Scene &amp; Lighting Theme</span>
+          <div class="theme-grid">
+            <button class="theme-btn active" type="button" data-theme-choice="midnight">
+              <span class="swatch" style="background: linear-gradient(135deg, #06131c, #e8c468);"></span>
+              <span>Royal Midnight Gold</span>
+            </button>
+            <button class="theme-btn" type="button" data-theme-choice="crimson">
+              <span class="swatch" style="background: linear-gradient(135deg, #4b0917, #e5be67);"></span>
+              <span>Classic Velvet Crimson</span>
+            </button>
+            <button class="theme-btn" type="button" data-theme-choice="aurora">
+              <span class="swatch" style="background: linear-gradient(135deg, #07222b, #a6f2e4);"></span>
+              <span>Frosted Winter Aurora</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inputSong">Holiday Chime Melody</label>
+          <select class="select-box" id="inputSong">
+            <option value="silent">Silent Night (Soft Celesta)</option>
+            <option value="jingle">Jingle Bells (Festive Chime)</option>
+            <option value="wishes">We Wish You a Merry Christmas</option>
+            <option value="none">Muted / Off</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TAB 3: SHARE LINK -->
+      <div class="studio-pane" data-pane="share">
+        <div class="share-panel">
+          <div class="field-label">
+            <span>Shareable Greeting Link</span>
+            <span style="color: var(--accent);">Dynamic URL</span>
+          </div>
+          <div class="link-output" id="shareLinkBox"></div>
+          <div class="btn-row">
+            <button class="action-btn gold" id="copyLinkBtn" type="button">Copy Shareable Link</button>
+            <a class="action-btn" id="whatsappBtn" target="_blank" rel="noopener noreferrer">WhatsApp Share</a>
+            <button class="action-btn full" id="previewRecipientBtn" type="button">Preview as Recipient</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
